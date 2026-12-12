@@ -3,8 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
 <title>आयकर गणना गणक 2026-27 (AY 2027-28) — GA-55A + New/Old प्रपत्र + Form 124 (ऑफलाइन)</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer>
+// PWA Service Worker & Install Button
+let deferredPwaPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  const btn = document.getElementById('btnInstallPwa');
+  if (btn) btn.style.display = 'inline-flex';
+});
+
+async function installPWA() {
+  if (!deferredPwaPrompt) return;
+  deferredPwaPrompt.prompt();
+  const res = await deferredPwaPrompt.userChoice;
+  deferredPwaPrompt = null;
+  const btn = document.getElementById('btnInstallPwa');
+  if (btn) btn.style.display = 'none';
+  if (res && res.outcome === 'accepted') showToast('एप्प आपके मोबाइल में इंस्टॉल हो रहा है!');
+}
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+</script>
 <style>
   :root {
     --primary: #1a3a8f;
@@ -584,6 +617,7 @@
       <span class="badge-act">Income-tax Act, 2025 (Amended by Finance Act, 2026)</span>
     </div>
     <div class="top-actions">
+      <button class="btn btn-success btn-sm" id="btnInstallPwa" style="display:none" onclick="installPWA()">📲 इंस्टॉल एप्प</button>
       <button class="btn btn-warning btn-sm" onclick="saveData(true)">💾 सेव</button>
       <button class="btn btn-ghost btn-sm" onclick="exportJSON()">⬇️ बैकअप</button>
       <button class="btn btn-ghost btn-sm" onclick="document.getElementById('importFile').click()">⬆️ लोड</button>

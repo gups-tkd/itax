@@ -1,0 +1,26 @@
+{
+  "name": "आयकर गणना गणक 2026-27 (AY 2027-28)",
+  "short_name": "आयकर गणक 26-27",
+  "description": "IFMS 3.0 GA-55A (A4 Landscape), New & Old Tax Regime Proforma और Form 124 तैयार करने का 100% ऑफलाइन आयकर गणना एप्प।",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f9",
+  "theme_color": "#1e3a8a",
+  "lang": "hi",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
