@@ -11,33 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <title>आयकर गणना गणक 2026-27 (AY 2027-28) — GA-55A + New/Old प्रपत्र + Form 124 (ऑफलाइन)</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer>
-// PWA Service Worker & Install Button
-let deferredPwaPrompt = null;
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  deferredPwaPrompt = e;
-  const btn = document.getElementById('btnInstallPwa');
-  if (btn) btn.style.display = 'inline-flex';
-});
-
-async function installPWA() {
-  if (!deferredPwaPrompt) return;
-  deferredPwaPrompt.prompt();
-  const res = await deferredPwaPrompt.userChoice;
-  deferredPwaPrompt = null;
-  const btn = document.getElementById('btnInstallPwa');
-  if (btn) btn.style.display = 'none';
-  if (res && res.outcome === 'accepted') showToast('एप्प आपके मोबाइल में इंस्टॉल हो रहा है!');
-}
-
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
-
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <style>
   :root {
     --primary: #1a3a8f;
@@ -585,6 +559,81 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     .ga55-meta-grid { grid-template-columns: 1fr; }
   }
 
+
+  /* Home Page Quick Links Redesign */
+  .quick-links-card {
+    background: linear-gradient(135deg, #ffffff, #eff6ff);
+    border: 1.5px solid #bfdbfe;
+  }
+  .quick-links-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .portal-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.84rem;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.12);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .portal-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(15,23,42,0.2); }
+  .portal-btn .p-icon {
+    font-size: 1.35rem;
+    background: rgba(255,255,255,0.2);
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .portal-btn .p-text { display: flex; flex-direction: column; min-width: 0; }
+  .portal-btn .p-title { font-size: 0.86rem; line-height: 1.2; }
+  .portal-btn .p-sub { font-size: 0.7rem; opacity: 0.9; font-weight: 500; margin-top: 2px; }
+  .portal-ifms { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); }
+  .portal-calc { background: linear-gradient(135deg, #0f766e, #115e59); }
+  .portal-efiling { background: linear-gradient(135deg, #b45309, #92400e); }
+
+  /* Entity Tax Breakdown Card (For HUF, AOPs/BOI, Firms/LLP, Companies) */
+  .entity-tax-card {
+    display: none;
+    border: 2px solid #2563eb;
+    background: #ffffff;
+  }
+  .entity-input-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-bottom: 12px;
+  }
+  .entity-input-row .field { flex: 1; min-width: 200px; }
+  .entity-badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e3a8a;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 640px) {
+    .quick-links-grid { grid-template-columns: 1fr; gap: 8px; }
+    .portal-btn { padding: 10px 11px; }
+    .portal-btn .p-icon { width: 34px; height: 34px; font-size: 1.2rem; }
+    .portal-btn .p-title { font-size: 0.84rem; }
+    .entity-input-row .btn { flex: 1; justify-content: center; }
+  }
+
   /* Print Rules */
   @media print {
     body { background: #fff; padding: 0; font-size: 9.5pt; }
@@ -612,7 +661,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <div class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <h1>🧾 आयकर गणना गणक 2026-27 (AY 2027-28)</h1>
+      <h1>🧾 आयकर गणना गणक <span class="fy-short">2026-27</span> (AY <span class="ay-short">2027-28</span>)</h1>
       <p>IFMS 3.0 GA-55A (A4 Landscape) • New &amp; Old Tax Regime • फॉर्मेट 124 (100% ऑफलाइन एप्प)</p>
       <span class="badge-act">Income-tax Act, 2025 (Amended by Finance Act, 2026)</span>
     </div>
@@ -647,7 +696,38 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
   <!-- TAB 1: HOME / UPLOAD / PROFILE & COMPARISON -->
   <div id="tab-home" class="tab-panel active">
-    <div class="card no-print">
+    <!-- QUICK LINKS CARD (HOME PAGE REDESIGN) -->
+    <div class="card quick-links-card no-print">
+      <div class="card-title">
+        <span>🔗 महत्वपूर्ण आधिकारिक पोर्टल लिंक (Quick Links)</span>
+        <span class="entity-badge">ऑफलाइन + ऑनलाइन</span>
+      </div>
+      <div class="quick-links-grid">
+        <a href="https://ifms.rajasthan.gov.in/#/home" target="_blank" rel="noopener noreferrer" class="portal-btn portal-ifms">
+          <span class="p-icon">🏛️</span>
+          <span class="p-text">
+            <span class="p-title">IFMS 3.0 Rajasthan</span>
+            <span class="p-sub">GA-55A डाउनलोड व वेतन पोर्टल</span>
+          </span>
+        </a>
+        <a href="https://www.incometaxindia.gov.in/income-tax-calculator" target="_blank" rel="noopener noreferrer" class="portal-btn portal-calc">
+          <span class="p-icon">🧮</span>
+          <span class="p-text">
+            <span class="p-title">Income Tax Calculator</span>
+            <span class="p-sub">आयकर विभाग आधिकारिक कैलकुलेटर</span>
+          </span>
+        </a>
+        <a href="https://eportal.incometax.gov.in/iec/foservices/#/login" target="_blank" rel="noopener noreferrer" class="portal-btn portal-efiling">
+          <span class="p-icon">🔐</span>
+          <span class="p-text">
+            <span class="p-title">Income Tax e-Filing Login</span>
+            <span class="p-sub">ITR फाइलिंग व ई-पोर्टल लॉगिन</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div class="card no-print" id="ifmsUploadCard">
       <div class="card-title">
         <span>📤 IFMS 3.0 GA-55A PDF अपलोड एवं ऑटो-सिंक (Auto-Sync)</span>
         <span class="sync-badge" id="globalSyncStatus">⚡ ऑटो-सिंक सक्रिय</span>
@@ -674,7 +754,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       <div class="sync-summary" id="syncSummaryBox"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="empProfileCard">
       <div class="card-title">
         <span>👤 कर्मचारी एवं कार्यालय विवरण (Employee &amp; Office Details)</span>
         <button class="btn btn-primary btn-sm" onclick="loadSampleData()">📋 डेमो डेटा भरें</button>
@@ -698,13 +778,26 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       <div class="card-title"><span>⚙️ करदाता सेटिंग्स — आयकर अधिनियम 2025 (वित्त अधिनियम 2026)</span></div>
       <div class="grid-3">
         <div class="field highlight">
-          <label>Tax payer * (करदाता का प्रकार)</label>
-          <select id="taxpayerType" onchange="recalcAll()">
-            <option value="individual">Individual (व्यक्तिगत)</option>
-            <option value="huf">HUF (हिन्दू अविभाजित परिवार)</option>
+          <label>📅 वित्तीय वर्ष चुनें (Financial Year) *</label>
+          <select id="fySelect" onchange="onFYChange(this.value)">
+            <option value="2026-27">2026-27 (AY 2027-28)</option>
+            <option value="2027-28">2027-28 (AY 2028-29)</option>
+            <option value="2028-29">2028-29 (AY 2029-30)</option>
+            <option value="2029-30">2029-30 (AY 2030-31)</option>
           </select>
         </div>
         <div class="field highlight">
+          <label>Tax payer * (करदाता का प्रकार)</label>
+          <select id="taxpayerType" onchange="onTaxpayerTypeChange()">
+            <option value="individual">Individual (व्यक्तिगत / कर्मचारी)</option>
+            <option value="huf">HUF (हिन्दू अविभाजित परिवार)</option>
+            <option value="aop">AOPs/BOI (व्यक्तियों का संघ / निकाय)</option>
+            <option value="firm">Firms/LLP (फर्म / एलएलपी)</option>
+            <option value="domestic_co">Domestic Company (घरेलू कंपनी)</option>
+            <option value="foreign_co">Foreign Company (विदेशी कंपनी)</option>
+          </select>
+        </div>
+        <div class="field highlight" id="wrapAge">
           <label>Category (age) * (आयु वर्ग)</label>
           <select id="ageCategory" onchange="recalcAll()">
             <option value="below60">Less than 60 years (60 वर्ष से कम)</option>
@@ -712,21 +805,21 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
             <option value="80plus">Super Senior Citizen (80 वर्ष या अधिक)</option>
           </select>
         </div>
-        <div class="field highlight">
+        <div class="field highlight" id="wrapRes">
           <label>Residential status * (आवासीय स्थिति)</label>
           <select id="resStatus" onchange="recalcAll()">
             <option value="resident">Resident (निवासी)</option>
             <option value="nonresident">Non-Resident (अनिवासी)</option>
           </select>
         </div>
-        <div class="field highlight">
+        <div class="field highlight" id="wrapOptOut">
           <label>Opting out of New Tax Regime u/s 202(1)? *</label>
           <select id="optOut202" onchange="recalcAll()">
             <option value="no">No (New Tax Regime — Default)</option>
             <option value="yes">Yes (Old Tax Regime चुनें)</option>
           </select>
         </div>
-        <div class="field highlight">
+        <div class="field highlight" id="wrapRegimeView">
           <label>🔀 Regime View (तुलना मोड)</label>
           <select id="regimeView" onchange="recalcAll()">
             <option value="both">तुलना: NEW बनाम OLD (दोनों देखें)</option>
@@ -734,12 +827,21 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
             <option value="old">सिर्फ OLD (Section 202(4) Opt-Out)</option>
           </select>
         </div>
-        <div class="field highlight">
-          <label>Net Taxable Income (वैकल्पिक सीधी जांच — खाली रखें तो GA-55A से Auto)</label>
+        <div class="field highlight" id="wrapDirectTaxable">
+          <label id="lblDirectTaxable">Net Taxable Income (वैकल्पिक सीधी जांच — खाली रखें तो GA-55A से Auto)</label>
           <input type="number" id="directTaxable" placeholder="उदा. 1250130" oninput="recalcAll()">
+        </div>
+        <div class="field highlight" id="wrapDomCoRate" style="display:none;">
+          <label>🏢 घरेलू कंपनी कर दर (Domestic Company Rate)</label>
+          <select id="domCoRate" onchange="recalcAll()">
+            <option value="22">22% (Section 115BAA / Sec 200 — 10% Surcharge)</option>
+            <option value="25">25% (Turnover ≤ ₹400 Cr — 7%/12% Surcharge)</option>
+            <option value="30">30% (सामान्य दर — 7%/12% Surcharge)</option>
+          </select>
         </div>
       </div>
 
+      <div id="individualSummaryWrap">
       <div id="compareBanner" class="compare-banner">⚖️ डेटा दर्ज करें या GA-55A PDF अपलोड करें — दोनों रिजीम की स्वतः तुलना यहाँ दिखेगी</div>
 
       <div class="stat-grid">
@@ -764,6 +866,34 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
           <div class="sub" id="sumBalanceSub">चयनित रिजीम के अनुसार</div>
         </div>
       </div>
+      </div> <!-- end individualSummaryWrap -->
+
+      <!-- DEDICATED ENTITY TAX CALCULATION VIEW (HUF, AOPs/BOI, Firms/LLP, Domestic/Foreign Company) -->
+      <div id="entityTaxWrap" style="display:none; margin-top:14px;">
+        <div class="card entity-tax-card" style="display:block; margin-bottom:0;">
+          <div class="card-title">
+            <span>🧮 <span id="entityTitle">आयकर गणना विवरण</span> — FY <span class="fy-short">2026-27</span> (AY <span class="ay-short">2027-28</span>)</span>
+            <button type="button" class="btn btn-success btn-sm no-print" onclick="printSection('tab-home', 'portrait')">🖨️ गणना प्रिंट / PDF</button>
+          </div>
+          <div class="table-wrap">
+            <table class="proforma-table">
+              <thead>
+                <tr><th>विवरण (Tax Calculation Particulars)</th><th class="num" style="width:150px;">राशि (₹)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>करदाता का प्रकार (Taxpayer Type)</td><td class="amt" id="et_type">—</td></tr>
+                <tr><td>कर योग्य आय (Net Taxable Income — धारा 288A अनुसार)</td><td class="amt" id="et_income">₹0</td></tr>
+                <tr><td>लागू कर नियम (Applicable Tax Rule)</td><td class="amt" id="et_rule" style="font-size:0.74rem;">—</td></tr>
+                <tr><td>मूल आयकर (Income Tax)</td><td class="amt" id="et_baseTax">₹0</td></tr>
+                <tr><td>सरचार्ज (Surcharge — Marginal Relief सहित)</td><td class="amt" id="et_surcharge">₹0</td></tr>
+                <tr><td>स्वास्थ्य एवं शिक्षा उपकर (Health &amp; Education Cess @ 4%)</td><td class="amt" id="et_cess">₹0</td></tr>
+                <tr class="grand-tot"><td><b>कुल देय आयकर (Total Tax Payable — दस के गुणक में)</b></td><td class="amt" id="et_total">₹0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="et_note" style="font-size:0.76rem; color:var(--muted); margin-top:8px;"></p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -771,10 +901,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   <div id="tab-ga55" class="tab-panel">
     <div class="card no-print">
       <div class="card-title">
-        <span>📊 GA-55A Salary &amp; Deduction Statement (A4 Landscape) FY: 2026-27</span>
+        <span>📊 GA-55A Salary &amp; Deduction Statement (A4 Landscape) FY: <span class="fy-short">2026-27</span></span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn btn-warning btn-sm" onclick="document.getElementById('ga55FileInput').click()">📤 IFMS 3.0 GA-55A अपलोड</button>
-          <button class="btn btn-primary btn-sm" onclick="copyMarchToAll()">⬇️ Mar-26 पूरे वर्ष में कॉपी करें</button>
+          <button class="btn btn-primary btn-sm" onclick="copyMarchToAll()">⬇️ प्रथम माह (Mar) पूरे वर्ष में कॉपी करें</button>
           <button class="btn btn-outline btn-sm" onclick="autoCalcDARates()">⚡ DA Auto (58%/60%/63%)</button>
           <button class="btn btn-success btn-sm" onclick="printSection('tab-ga55', 'landscape')">🖨️ GA-55A प्रिंट / PDF (Landscape)</button>
         </div>
@@ -788,8 +918,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     <div class="print-sheet">
       <div class="ga55-top-banner">
         <div>
-          <h2>GA-55A Salary &amp; Deduction Statement (A4 Landscape) FY: 2026-27</h2>
-          <p>Office of the <b id="ga55OfficeTitle">—</b> &nbsp;|&nbsp; Salary and Deduction Detail for FY: 2026-27</p>
+          <h2>GA-55A Salary &amp; Deduction Statement (A4 Landscape) FY: <span class="fy-short">2026-27</span></h2>
+          <p>Office of the <b id="ga55OfficeTitle">—</b> &nbsp;|&nbsp; Salary and Deduction Detail for FY: <span class="fy-short">2026-27</span></p>
         </div>
         <div class="source-pill">Source: <span id="ga55SourceBadge">AUTO CALC</span></div>
       </div>
@@ -998,13 +1128,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   <!-- TAB 4: NEW TAX REGIME PROFORMA (EXACT OFFICIAL FORMAT) -->
   <div id="tab-new" class="tab-panel">
     <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <b>📄 आयकर गणना प्रपत्र वर्ष 2026-2027 (कर निर्धारण वर्ष 2027-2028) — (NEW TAX REGIME)</b>
+      <b>📄 आयकर गणना प्रपत्र वर्ष <span class="fy-full">2026-2027</span> (कर निर्धारण वर्ष <span class="ay-full">2027-2028</span>) — (NEW TAX REGIME)</b>
       <button class="btn btn-success btn-sm" onclick="printSection('tab-new', 'portrait')">🖨️ NEW Regime प्रपत्र प्रिंट / PDF (A4)</button>
     </div>
 
     <div class="print-sheet">
       <div class="sheet-header">
-        <h2>आयकर गणना प्रपत्र वर्ष 2026-2027 (कर निर्धारण वर्ष 2027-2028) (NEW TAX REGIME)</h2>
+        <h2>आयकर गणना प्रपत्र वर्ष <span class="fy-full">2026-2027</span> (कर निर्धारण वर्ष <span class="ay-full">2027-2028</span>) (NEW TAX REGIME)</h2>
         <p>Income-tax Act, 2025 — Section 202(1) Default Regime (Amended by Finance Act, 2026)</p>
       </div>
 
@@ -1022,7 +1152,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         <tbody>
           <tr>
             <td class="sno">2</td>
-            <td colspan="2">आय वर्ष 2026-27 में प्राप्त कुल वेतन (कर योग्य सुविधाओं के मूल्य सहित)</td>
+            <td colspan="2">आय वर्ष <span class="fy-short">2026-27</span> में प्राप्त कुल वेतन (कर योग्य सुविधाओं के मूल्य सहित)</td>
             <td class="amt">रु. <span id="n_grossSalary">0</span></td>
           </tr>
           <tr>
@@ -1125,10 +1255,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
           <tr>
             <th style="width:38px;">13</th>
             <th>आयकर कटौती का विवरण</th>
-            <th>सितम्बर 2026 तक रूपये</th>
-            <th>अक्टूबर से दिसम्बर 2026 तक रूपये</th>
-            <th>जनवरी 2027 तक रूपये</th>
-            <th>फरवरी 2027 तक रूपये</th>
+            <th>सितम्बर <span class="fy-y1">2026</span> तक रूपये</th>
+            <th>अक्टूबर से दिसम्बर <span class="fy-y1">2026</span> तक रूपये</th>
+            <th>जनवरी <span class="fy-y2">2027</span> तक रूपये</th>
+            <th>फरवरी <span class="fy-y2">2027</span> तक रूपये</th>
             <th>अन्य / चालान</th>
             <th>योग टी.डी.एस. रूपये</th>
           </tr>
@@ -1161,13 +1291,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   <!-- TAB 5: OLD TAX REGIME PROFORMA (EXACT OFFICIAL FORMAT) -->
   <div id="tab-old" class="tab-panel">
     <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <b>📄 आयकर गणना प्रपत्र वर्ष 2026-2027 (कर निर्धारण वर्ष 2027-2028) — (OLD TAX REGIME)</b>
+      <b>📄 आयकर गणना प्रपत्र वर्ष <span class="fy-full">2026-2027</span> (कर निर्धारण वर्ष <span class="ay-full">2027-2028</span>) — (OLD TAX REGIME)</b>
       <button class="btn btn-success btn-sm" onclick="printSection('tab-old', 'portrait')">🖨️ OLD Regime प्रपत्र प्रिंट / PDF (A4)</button>
     </div>
 
     <div class="print-sheet">
       <div class="sheet-header">
-        <h2>आयकर गणना प्रपत्र वर्ष 2026-2027 (कर निर्धारण वर्ष 2027-2028) (OLD TAX REGIME)</h2>
+        <h2>आयकर गणना प्रपत्र वर्ष <span class="fy-full">2026-2027</span> (कर निर्धारण वर्ष <span class="ay-full">2027-2028</span>) (OLD TAX REGIME)</h2>
         <p>Opting out of Section 202(1) — Finance Act, 2026</p>
       </div>
 
@@ -1183,7 +1313,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
       <table class="proforma-table">
         <tbody>
-          <tr><td class="sno">2</td><td colspan="2">आय वर्ष 2026-27 में प्राप्त कुल वेतन (कर योग्य सुविधाओं के मूल्य सहित)</td><td class="amt">रु. <span id="o_grossSalary">0</span></td></tr>
+          <tr><td class="sno">2</td><td colspan="2">आय वर्ष <span class="fy-short">2026-27</span> में प्राप्त कुल वेतन (कर योग्य सुविधाओं के मूल्य सहित)</td><td class="amt">रु. <span id="o_grossSalary">0</span></td></tr>
           <tr><td class="sno">3</td><td colspan="2">गृह किराया, धारा 10(13A) के अन्तर्गत एवं धारा 10(14) के अन्तर्गत अन्य भत्ते जो कर मुक्त हैं</td><td class="amt">रु. <span id="o_exempt10">0</span></td></tr>
           <tr><td class="sno">4</td><td colspan="2"><b>शेष (2 - 3)</b></td><td class="amt"><b>रु. <span id="o_bal4">0</span></b></td></tr>
           <tr>
@@ -1306,10 +1436,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
           <tr>
             <th style="width:38px;">19</th>
             <th>आयकर कटौती का विवरण</th>
-            <th>सितम्बर 2026 तक</th>
-            <th>अक्टूबर से दिसम्बर 2026</th>
-            <th>जनवरी 2027 में</th>
-            <th>फरवरी 2027 में</th>
+            <th>सितम्बर <span class="fy-y1">2026</span> तक</th>
+            <th>अक्टूबर से दिसम्बर <span class="fy-y1">2026</span></th>
+            <th>जनवरी <span class="fy-y2">2027</span> में</th>
+            <th>फरवरी <span class="fy-y2">2027</span> में</th>
             <th>अन्य / चालान</th>
             <th>योग टी.डी.एस.</th>
           </tr>
@@ -1360,7 +1490,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
             <tr><td class="sno">1.</td><td style="width:45%;">Name of the employee</td><td><b class="m-name">—</b></td></tr>
             <tr><td class="sno">2.</td><td>Address</td><td class="m-address">—</td></tr>
             <tr><td class="sno">3.</td><td>Permanent Account Number</td><td><b class="m-pan">—</b></td></tr>
-            <tr><td class="sno">4.</td><td>Tax Year</td><td><b>26-27</b></td></tr>
+            <tr><td class="sno">4.</td><td>Tax Year</td><td><b class="fy-tiny">26-27</b></td></tr>
             <tr><td class="sno">5.</td><td>Regime</td><td><b id="f124_regime">New</b></td></tr>
           </tbody>
         </table>
@@ -1555,12 +1685,94 @@ const STORAGE_KEY = 'aaykar_ganak_2026_27_v3';
 let lastSyncedSnapshot = null; // Stores last IFMS 3.0 GA55A upload for "Reset to Auto"
 let rowBillMeta = {}; // Stores { billNo, tvNo, tvDate } per row for Form 124 Annexure 1
 
+
+const FY_CONFIG = {
+  '2026-27': { y1: 2026, y2: 2027, ay1: 2027, ay2: 2028, yy1: '26', yy2: '27' },
+  '2027-28': { y1: 2027, y2: 2028, ay1: 2028, ay2: 2029, yy1: '27', yy2: '28' },
+  '2028-29': { y1: 2028, y2: 2029, ay1: 2029, ay2: 2030, yy1: '28', yy2: '29' },
+  '2029-30': { y1: 2029, y2: 2030, ay1: 2030, ay2: 2031, yy1: '29', yy2: '30' }
+};
+const ACTIVE_FY_KEY = 'aaykar_ganak_active_fy';
+
+function getCurrentFY() {
+  const sel = document.getElementById('fySelect');
+  return (sel && FY_CONFIG[sel.value]) ? sel.value : '2026-27';
+}
+function getStorageKeyForFY(fy) {
+  return 'aaykar_ganak_data_' + (fy || getCurrentFY());
+}
+
+function updateFYLabels(fy) {
+  const cfg = FY_CONFIG[fy] || FY_CONFIG['2026-27'];
+  const fyFull = `${cfg.y1}-${cfg.y2}`;
+  const ayShort = `${cfg.ay1}-${String(cfg.ay2).slice(-2)}`;
+  const ayFull = `${cfg.ay1}-${cfg.ay2}`;
+  const fyTiny = `${cfg.yy1}-${cfg.yy2}`;
+
+  document.querySelectorAll('.fy-short').forEach(el => el.textContent = fy);
+  document.querySelectorAll('.fy-full').forEach(el => el.textContent = fyFull);
+  document.querySelectorAll('.ay-short').forEach(el => el.textContent = ayShort);
+  document.querySelectorAll('.ay-full').forEach(el => el.textContent = ayFull);
+  document.querySelectorAll('.fy-y1').forEach(el => el.textContent = cfg.y1);
+  document.querySelectorAll('.fy-y2').forEach(el => el.textContent = cfg.y2);
+  document.querySelectorAll('.fy-tiny').forEach(el => el.textContent = fyTiny);
+
+  // Update GA-55A Month Column Labels dynamically
+  const mLabels = {
+    mar26: `Mar-${cfg.yy1}`, apr26: `Apr-${cfg.yy1}`, may26: `May-${cfg.yy1}`,
+    jun26: `Jun-${cfg.yy1}`, jul26: `Jul-${cfg.yy1}`, aug26: `Aug-${cfg.yy1}`,
+    sep26: `Sep-${cfg.yy1}`, oct26: `Oct-${cfg.yy1}`, nov26: `Nov-${cfg.yy1}`,
+    dec26: `Dec-${cfg.yy1}`, jan27: `Jan-${cfg.yy2}`, feb27: `Feb-${cfg.yy2}`,
+    surr: `Surrender ${fy}`
+  };
+  MONTHS.forEach(m => {
+    if (mLabels[m.id]) m.label = mLabels[m.id];
+    const cell = document.getElementById(`lbl_${m.id}`);
+    if (cell) cell.textContent = m.label;
+  });
+}
+
+function onFYChange(newFY) {
+  try { localStorage.setItem(ACTIVE_FY_KEY, newFY); } catch (e) {}
+  updateFYLabels(newFY);
+  // Load saved data for the newly selected FY (keeping profile details if new FY is empty)
+  const profileKeep = {};
+  ['empName','empDesig','empOffice','empAddress','empPan','empTan','empGpfNo','empBankAcc','empSiId','empMobile','empPlace'].forEach(id => {
+    profileKeep[id] = str(id);
+  });
+  let loaded = false;
+  try {
+    const raw = localStorage.getItem(getStorageKeyForFY(newFY));
+    if (raw) {
+      applyAllInputs(JSON.parse(raw));
+      document.getElementById('fySelect').value = newFY;
+      loaded = true;
+    }
+  } catch (e) {}
+  if (!loaded) {
+    // Clear numeric GA55 & deduction fields for fresh year, keep employee profile
+    rowBillMeta = {};
+    lastSyncedSnapshot = null;
+    document.querySelectorAll('input[type="number"]').forEach(el => {
+      el.value = (el.id === 'projMonths') ? 4 : 0;
+      el.classList.remove('edited-cell');
+    });
+    document.getElementById('directTaxable').value = '';
+    document.getElementById('ga55SourceBadge').textContent = 'AUTO CALC';
+    Object.keys(profileKeep).forEach(id => {
+      if (profileKeep[id]) document.getElementById(id).value = profileKeep[id];
+    });
+    recalcAll();
+  }
+  showToast(`वित्तीय वर्ष ${newFY} (AY ${FY_CONFIG[newFY].ay1}-${String(FY_CONFIG[newFY].ay2).slice(-2)}) चुना गया!`);
+}
+
 function buildGA55() {
   const tbody = document.getElementById('ga55Body');
   tbody.innerHTML = '';
   MONTHS.forEach(m => {
     const tr = document.createElement('tr');
-    let html = `<td class="month-col">${m.label}</td>`;
+    let html = `<td class="month-col" id="lbl_${m.id}">${m.label}</td>`;
     EARN_FIELDS.forEach(f => {
       html += `<td><input type="number" id="g_${m.id}_${f}" value="0" oninput="markEdited(this); recalcAll()" onkeydown="handleEnterNext(event, this)"></td>`;
     });
@@ -1634,6 +1846,114 @@ function resetGA55ToAuto() {
     autoCalcDARates();
     showToast('सभी कॉलम Auto गणना पर रीसेट हो गए!');
   }
+}
+
+
+function onTaxpayerTypeChange() {
+  const tp = document.getElementById('taxpayerType').value;
+  const isInd = (tp === 'individual');
+  const isSlabEntity = (tp === 'individual' || tp === 'huf' || tp === 'aop');
+
+  // Hide GA-55A upload card, Employee Profile card, and Navigation Dropdown for non-individuals
+  const ifmsCard = document.getElementById('ifmsUploadCard');
+  const empCard = document.getElementById('empProfileCard');
+  const navWrap = document.querySelector('.tabs-wrap');
+  if (ifmsCard) ifmsCard.style.display = isInd ? 'block' : 'none';
+  if (empCard) empCard.style.display = isInd ? 'block' : 'none';
+  if (navWrap) navWrap.style.display = isInd ? 'block' : 'none';
+
+  // Toggle relevant setting fields
+  document.getElementById('wrapAge').style.display = isInd ? 'flex' : 'none';
+  document.getElementById('wrapRes').style.display = isInd ? 'flex' : 'none';
+  document.getElementById('wrapOptOut').style.display = isSlabEntity ? 'flex' : 'none';
+  document.getElementById('wrapRegimeView').style.display = isInd ? 'flex' : 'none';
+  document.getElementById('wrapDomCoRate').style.display = (tp === 'domestic_co') ? 'flex' : 'none';
+
+  const lblDir = document.getElementById('lblDirectTaxable');
+  if (lblDir) {
+    lblDir.textContent = isInd
+      ? 'Net Taxable Income (वैकल्पिक सीधी जांच — खाली रखें तो GA-55A से Auto)'
+      : 'Net Taxable Income * (कर योग्य आय दर्ज करें — ₹)';
+  }
+
+  // Toggle Individual Summary vs Entity Tax Calculation Card
+  document.getElementById('individualSummaryWrap').style.display = isInd ? 'block' : 'none';
+  document.getElementById('entityTaxWrap').style.display = isInd ? 'none' : 'block';
+
+  // Always return to tab-home if non-individual is selected
+  if (!isInd) switchTab('tab-home');
+  recalcAll();
+}
+
+function calcEntityTax(tp, rawIncome, optOut, domRate) {
+  const income = round10(Math.max(0, rawIncome));
+  let baseTax = 0, surcharge = 0, ruleText = '', noteText = '';
+  const typeNames = {
+    huf: 'HUF (हिन्दू अविभाजित परिवार)',
+    aop: 'AOPs/BOI (व्यक्तियों का संघ / निकाय)',
+    firm: 'Firms/LLP (फर्म / एलएलपी)',
+    domestic_co: 'Domestic Company (घरेलू कंपनी)',
+    foreign_co: 'Foreign Company (विदेशी कंपनी)'
+  };
+
+  if (tp === 'huf' || tp === 'aop') {
+    if (!optOut) {
+      baseTax = computeNewSlabOnly(income).tax;
+      surcharge = calcSurcharge(income, baseTax, true);
+      ruleText = 'New Tax Regime u/s 202(1) (₹4L–₹24L Slabs)';
+    } else {
+      baseTax = computeOldSlabOnly(income, 'below60', 'resident').tax;
+      surcharge = calcSurcharge(income, baseTax, false);
+      ruleText = 'Old Tax Regime (₹2.5L–₹10L Slabs)';
+    }
+    noteText = 'नोट: HUF एवं AOPs/BOI को धारा 87A / 156 की कर छूट (Rebate) देय नहीं होती है। सरचार्ज ₹50 लाख से अधिक आय पर लागू होता है।';
+  } else if (tp === 'firm') {
+    baseTax = income * 0.30;
+    if (income > 10000000) {
+      const rawSur = baseTax * 0.12;
+      const maxTax = (10000000 * 0.30) + (income - 10000000);
+      surcharge = (baseTax + rawSur > maxTax) ? Math.max(0, maxTax - baseTax) : rawSur;
+    }
+    ruleText = 'Flat 30% Tax + 12% Surcharge (>₹1 Cr)';
+    noteText = 'नोट: Firms / LLP पर आय की सीमा के बिना सीधे 30% की दर से आयकर एवं ₹1 करोड़ से अधिक आय पर 12% सरचार्ज (Marginal Relief सहित) लागू होता है।';
+  } else if (tp === 'domestic_co') {
+    const r = (domRate || 22) / 100;
+    baseTax = income * r;
+    if (domRate === 22) {
+      surcharge = baseTax * 0.10; // Flat 10% surcharge u/s 115BAA
+      ruleText = 'Flat 22% (Sec 115BAA / 200) + 10% Surcharge';
+      noteText = 'नोट: धारा 115BAA / 200 के तहत घरेलू कंपनी पर 22% कर, 10% सरचार्ज तथा 4% उपकर (प्रभावी दर 25.168%) लागू होता है।';
+    } else {
+      if (income > 100000000) {
+        const rawSur = baseTax * 0.12;
+        const maxTax = (100000000 * r * 1.07) + (income - 100000000);
+        surcharge = (baseTax + rawSur > maxTax) ? Math.max(0, maxTax - baseTax) : rawSur;
+      } else if (income > 10000000) {
+        const rawSur = baseTax * 0.07;
+        const maxTax = (10000000 * r) + (income - 10000000);
+        surcharge = (baseTax + rawSur > maxTax) ? Math.max(0, maxTax - baseTax) : rawSur;
+      }
+      ruleText = `Flat ${domRate}% Tax + 7%/12% Surcharge`;
+      noteText = `नोट: घरेलू कंपनी पर ${domRate}% कर, ₹1 करोड़ से अधिक पर 7% व ₹10 करोड़ से अधिक पर 12% सरचार्ज (Marginal Relief सहित) लागू होता है।`;
+    }
+  } else if (tp === 'foreign_co') {
+    baseTax = income * 0.35;
+    if (income > 100000000) {
+      const rawSur = baseTax * 0.05;
+      const maxTax = (100000000 * 0.35 * 1.02) + (income - 100000000);
+      surcharge = (baseTax + rawSur > maxTax) ? Math.max(0, maxTax - baseTax) : rawSur;
+    } else if (income > 10000000) {
+      const rawSur = baseTax * 0.02;
+      const maxTax = (10000000 * 0.35) + (income - 10000000);
+      surcharge = (baseTax + rawSur > maxTax) ? Math.max(0, maxTax - baseTax) : rawSur;
+    }
+    ruleText = 'Flat 35% Tax + 2%/5% Surcharge';
+    noteText = 'नोट: विदेशी कंपनी (Foreign Company) पर 35% आयकर, ₹1 करोड़ से अधिक पर 2% व ₹10 करोड़ से अधिक पर 5% सरचार्ज (Marginal Relief सहित) लागू होता है।';
+  }
+
+  const cess = Math.round((baseTax + surcharge) * 0.04);
+  const total = round10(baseTax + surcharge + cess);
+  return { name: typeNames[tp] || tp, income, baseTax, surcharge, cess, total, ruleText, noteText };
 }
 
 function calcSurcharge(income, baseTax, isNew) {
@@ -2153,6 +2473,22 @@ function recalcAll() {
   }
   document.getElementById('annex1Total').textContent = f2(totalTaxPaid);
 
+  // Update Entity Tax View if non-individual
+  if (tpType !== 'individual') {
+    const entIncome = hasDirect ? Math.max(0, parseFloat(directVal)) : 0;
+    const domRate = parseInt(document.getElementById('domCoRate')?.value || '22', 10);
+    const et = calcEntityTax(tpType, entIncome, optOut, domRate);
+    document.getElementById('entityTitle').textContent = et.name + ' — आयकर गणना';
+    document.getElementById('et_type').textContent = et.name;
+    document.getElementById('et_income').textContent = '₹' + fmt(et.income);
+    document.getElementById('et_rule').textContent = et.ruleText;
+    document.getElementById('et_baseTax').textContent = '₹' + fmt(et.baseTax);
+    document.getElementById('et_surcharge').textContent = '₹' + fmt(et.surcharge);
+    document.getElementById('et_cess').textContent = '₹' + fmt(et.cess);
+    document.getElementById('et_total').textContent = '₹' + fmt(et.total);
+    document.getElementById('et_note').textContent = et.noteText;
+  }
+
   saveData(false);
 }
 
@@ -2471,7 +2807,7 @@ function parsePlainTextIFMS(fullText) {
   if (offM) meta.office = offM[1].replace(/\s*(TAN|Page\s*No|Financial).*$/i, '').trim();
 
   const body = clean.split(/Total\s+Allowances/i)[0] || clean;
-  const monthRe = /\b(March|April|May|June|July|August|September|October|November|December|January|February)\s+(202[5-8])\b/gi;
+  const monthRe = /\b(March|April|May|June|July|August|September|October|November|December|January|February)\s+((?:202[5-9]|203[0-1]))\b/gi;
   const matches = [];
   let m;
   while ((m = monthRe.exec(body)) !== null) matches.push({ month: m[1].toLowerCase(), index: m.index });
@@ -2638,13 +2974,18 @@ function applyAllInputs(data) {
 }
 function saveData(notify) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(getAllInputs()));
+    localStorage.setItem(getStorageKeyForFY(), JSON.stringify(getAllInputs()));
     if (notify) showToast('डेटा आपके डिवाइस में ऑफलाइन सेव हो गया!');
   } catch (e) {}
 }
 function loadData() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const savedFY = localStorage.getItem(ACTIVE_FY_KEY);
+    if (savedFY && FY_CONFIG[savedFY]) {
+      document.getElementById('fySelect').value = savedFY;
+    }
+    updateFYLabels(getCurrentFY());
+    const raw = localStorage.getItem(getStorageKeyForFY()) || localStorage.getItem(STORAGE_KEY);
     if (raw) applyAllInputs(JSON.parse(raw));
   } catch (e) {}
 }
@@ -2652,7 +2993,7 @@ function exportJSON() {
   const blob = new Blob([JSON.stringify(getAllInputs(), null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `aaykar-ga55a-2026-27-${(str('empName') || 'backup').replace(/\s+/g,'_')}.json`;
+  a.download = `aaykar-ga55a-${getCurrentFY()}-${(str('empName') || 'backup').replace(/\s+/g,'_')}.json`;
   a.click();
   showToast('बैकअप JSON फाइल डाउनलोड हो गई!');
 }
@@ -2667,7 +3008,7 @@ function importJSON(e) {
 }
 function resetAll() {
   if (!confirm('क्या आप सभी दर्ज डेटा को रीसेट करना चाहते हैं?')) return;
-  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(getStorageKeyForFY());
   lastSyncedSnapshot = null;
   rowBillMeta = {};
   document.querySelectorAll('input').forEach(el => {
@@ -2727,9 +3068,35 @@ function showToast(msg) {
 window.addEventListener('DOMContentLoaded', () => {
   buildGA55();
   loadData();
-  recalcAll();
+  onTaxpayerTypeChange();
   switchTab('tab-home');
 });
+
+// PWA Service Worker & Install Button
+let deferredPwaPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  const btn = document.getElementById('btnInstallPwa');
+  if (btn) btn.style.display = 'inline-flex';
+});
+
+async function installPWA() {
+  if (!deferredPwaPrompt) return;
+  deferredPwaPrompt.prompt();
+  const res = await deferredPwaPrompt.userChoice;
+  deferredPwaPrompt = null;
+  const btn = document.getElementById('btnInstallPwa');
+  if (btn) btn.style.display = 'none';
+  if (res && res.outcome === 'accepted') showToast('एप्प आपके मोबाइल में इंस्टॉल हो रहा है!');
+}
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
 </script>
 </body>
 </html>
