@@ -760,15 +760,15 @@
         <button class="btn btn-primary btn-sm" onclick="loadSampleData()">📋 डेमो डेटा भरें</button>
       </div>
       <div class="grid-4">
-        <div class="field"><label>कर्मचारी का नाम (Name)</label><input type="text" id="empName" placeholder="जैसे: FAKARUDEEN" oninput="recalcAll()"></div>
+        <div class="field"><label>कर्मचारी का नाम (Name)</label><input type="text" id="empName" placeholder="जैसे: राजेश कुमार शर्मा" oninput="recalcAll()"></div>
         <div class="field"><label>पद (Post / Designation)</label><input type="text" id="empDesig" placeholder="Teacher Grade-III" oninput="recalcAll()"></div>
-        <div class="field"><label>कार्यालय का नाम (Office Name)</label><input type="text" id="empOffice" placeholder="GSSS, RAAVNIYANA" oninput="recalcAll()"></div>
+        <div class="field"><label>कार्यालय का नाम (Office Name)</label><input type="text" id="empOffice" placeholder="जैसे: रा.उ.मा.वि., जयपुर" oninput="recalcAll()"></div>
         <div class="field"><label>पता (Address)</label><input type="text" id="empAddress" placeholder="गाँव/शहर, जिला, राजस्थान" oninput="recalcAll()"></div>
         <div class="field"><label>PAN संख्या</label><input type="text" id="empPan" placeholder="ABCDE1234F" style="text-transform:uppercase" oninput="recalcAll()"></div>
-        <div class="field"><label>TAN संख्या (कार्यालय)</label><input type="text" id="empTan" placeholder="JDHG09151C" style="text-transform:uppercase" oninput="recalcAll()"></div>
-        <div class="field"><label>GPF No.</label><input type="text" id="empGpfNo" placeholder="GPF0565178" style="text-transform:uppercase" oninput="recalcAll()"></div>
-        <div class="field"><label>Bank A/c No.</label><input type="text" id="empBankAcc" placeholder="61041250459" oninput="recalcAll()"></div>
-        <div class="field"><label>SI No / Employee ID</label><input type="text" id="empSiId" placeholder="RJJO2008..." style="text-transform:uppercase" oninput="recalcAll()"></div>
+        <div class="field"><label>TAN संख्या (कार्यालय)</label><input type="text" id="empTan" placeholder="JPRP00000A" style="text-transform:uppercase" oninput="recalcAll()"></div>
+        <div class="field"><label>GPF No.</label><input type="text" id="empGpfNo" placeholder="GPF0000001" style="text-transform:uppercase" oninput="recalcAll()"></div>
+        <div class="field"><label>Bank A/c No.</label><input type="text" id="empBankAcc" placeholder="12345678901" oninput="recalcAll()"></div>
+        <div class="field"><label>SI No / Employee ID</label><input type="text" id="empSiId" placeholder="RJJP201800000001" style="text-transform:uppercase" oninput="recalcAll()"></div>
         <div class="field"><label>Mobile No.</label><input type="text" id="empMobile" placeholder="98XXXXXXXX" oninput="recalcAll()"></div>
         <div class="field"><label>स्थान (Place)</label><input type="text" id="empPlace" placeholder="जिला / स्थान" oninput="recalcAll()"></div>
       </div>
@@ -2986,8 +2986,15 @@ function loadData() {
     }
     updateFYLabels(getCurrentFY());
     const raw = localStorage.getItem(getStorageKeyForFY()) || localStorage.getItem(STORAGE_KEY);
-    if (raw) applyAllInputs(JSON.parse(raw));
-  } catch (e) {}
+    if (raw) {
+      applyAllInputs(JSON.parse(raw));
+    } else {
+      // First time open by any new user: auto-load generic Demo Data (no personal data)
+      loadSampleData(true);
+    }
+  } catch (e) {
+    loadSampleData(true);
+  }
 }
 function exportJSON() {
   const blob = new Blob([JSON.stringify(getAllInputs(), null, 2)], { type: 'application/json' });
@@ -3021,18 +3028,18 @@ function resetAll() {
   recalcAll();
   showToast('सभी डेटा रीसेट कर दिया गया!');
 }
-function loadSampleData() {
-  document.getElementById('empName').value = 'राजेश कुमार शर्मा';
+function loadSampleData(isAutoInit = false) {
+  document.getElementById('empName').value = 'राजेश कुमार शर्मा (डेमो)';
   document.getElementById('empDesig').value = 'Teacher Grade-III (L12)';
-  document.getElementById('empOffice').value = 'राजकीय उच्च माध्यमिक विद्यालय, राजस्थान';
-  document.getElementById('empAddress').value = 'जिला जोधपुर, राजस्थान';
+  document.getElementById('empOffice').value = 'राजकीय उच्च माध्यमिक विद्यालय, जयपुर (डेमो)';
+  document.getElementById('empAddress').value = 'जिला जयपुर, राजस्थान';
   document.getElementById('empPan').value = 'ABCDE1234F';
-  document.getElementById('empTan').value = 'JDHG09151C';
-  document.getElementById('empGpfNo').value = 'GPF0565178';
-  document.getElementById('empBankAcc').value = '61041250459';
-  document.getElementById('empSiId').value = 'RJJO200825003532';
+  document.getElementById('empTan').value = 'JPRP00000A';
+  document.getElementById('empGpfNo').value = 'GPF0000001';
+  document.getElementById('empBankAcc').value = '12345678901';
+  document.getElementById('empSiId').value = 'RJJP201800000001';
   document.getElementById('empMobile').value = '9876543210';
-  document.getElementById('empPlace').value = 'जोधपुर';
+  document.getElementById('empPlace').value = 'जयपुर';
   document.getElementById('directTaxable').value = '';
   document.getElementById('ga55SourceBadge').textContent = 'AUTO CALC (DEMO)';
 
@@ -3053,8 +3060,17 @@ function loadSampleData() {
   document.getElementById('g_da2_gpf').value = 6732;
   document.getElementById('g_bonus_bonus').value = 6774;
   document.getElementById('g_bonus_gpf').value = 1694;
+  rowBillMeta = {
+    mar26: { billNo: '500000101', tvNo: '100001', tvDate: '01/04/26' },
+    apr26: { billNo: '500000102', tvNo: '100002', tvDate: '01/05/26' },
+    may26: { billNo: '500000103', tvNo: '100003', tvDate: '01/06/26' }
+  };
   recalcAll();
-  showToast('डेमो डेटा GA-55A Landscape में भर दिया गया!');
+  if (isAutoInit) {
+    showToast('डेमो डेटा लोड है — अपनी गणना के लिए GA-55A अपलोड करें या रीसेट दबाएँ');
+  } else {
+    showToast('डेमो डेटा GA-55A Landscape में भर दिया गया!');
+  }
 }
 
 function showToast(msg) {
