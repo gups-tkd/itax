@@ -760,10 +760,10 @@
         <button class="btn btn-primary btn-sm" onclick="loadSampleData()">📋 डेमो डेटा भरें</button>
       </div>
       <div class="grid-4">
-        <div class="field"><label>कर्मचारी का नाम (Name)</label><input type="text" id="empName" placeholder="जैसे: राजेश कुमार शर्मा" oninput="recalcAll()"></div>
+        <div class="field"><label>कर्मचारी का नाम (Name)</label><input type="text" id="empName" placeholder="जैसे: फकरुदीन" oninput="recalcAll()"></div>
         <div class="field"><label>पद (Post / Designation)</label><input type="text" id="empDesig" placeholder="Teacher Grade-III" oninput="recalcAll()"></div>
-        <div class="field"><label>कार्यालय का नाम (Office Name)</label><input type="text" id="empOffice" placeholder="जैसे: रा.उ.मा.वि., जयपुर" oninput="recalcAll()"></div>
-        <div class="field"><label>पता (Address)</label><input type="text" id="empAddress" placeholder="गाँव/शहर, जिला, राजस्थान" oninput="recalcAll()"></div>
+        <div class="field"><label>कार्यालय का नाम (Office Name)</label><input type="text" id="empOffice" placeholder="जैसे: रा.उ.मा.वि. रावनियाना" oninput="recalcAll()"></div>
+        <div class="field"><label>पता (Address)</label><input type="text" id="empAddress" placeholder="गांव/शहर , जोधपुर , राजस्थान" oninput="recalcAll()"></div>
         <div class="field"><label>PAN संख्या</label><input type="text" id="empPan" placeholder="ABCDE1234F" style="text-transform:uppercase" oninput="recalcAll()"></div>
         <div class="field"><label>TAN संख्या (कार्यालय)</label><input type="text" id="empTan" placeholder="JPRP00000A" style="text-transform:uppercase" oninput="recalcAll()"></div>
         <div class="field"><label>GPF No.</label><input type="text" id="empGpfNo" placeholder="GPF0000001" style="text-transform:uppercase" oninput="recalcAll()"></div>
@@ -3029,17 +3029,17 @@ function resetAll() {
   showToast('सभी डेटा रीसेट कर दिया गया!');
 }
 function loadSampleData(isAutoInit = false) {
-  document.getElementById('empName').value = 'राजेश कुमार शर्मा (डेमो)';
-  document.getElementById('empDesig').value = 'Teacher Grade-III (L12)';
-  document.getElementById('empOffice').value = 'राजकीय उच्च माध्यमिक विद्यालय, जयपुर (डेमो)';
-  document.getElementById('empAddress').value = 'जिला जयपुर, राजस्थान';
+  document.getElementById('empName').value = 'फकरुदीन';
+  document.getElementById('empDesig').value = 'Teacher Grade-III';
+  document.getElementById('empOffice').value = 'रा.उ.मा.वि. रावनियाना';
+  document.getElementById('empAddress').value = 'गांव/शहर , जोधपुर , राजस्थान';
   document.getElementById('empPan').value = 'ABCDE1234F';
   document.getElementById('empTan').value = 'JPRP00000A';
   document.getElementById('empGpfNo').value = 'GPF0000001';
   document.getElementById('empBankAcc').value = '12345678901';
   document.getElementById('empSiId').value = 'RJJP201800000001';
   document.getElementById('empMobile').value = '9876543210';
-  document.getElementById('empPlace').value = 'जयपुर';
+  document.getElementById('empPlace').value = 'जोधपुर';
   document.getElementById('directTaxable').value = '';
   document.getElementById('ga55SourceBadge').textContent = 'AUTO CALC (DEMO)';
 
