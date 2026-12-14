@@ -12,6 +12,7 @@
 
 <title>आयकर गणना गणक 2026-27 (AY 2027-28) — GA-55A + New/Old प्रपत्र + Form 124 (ऑफलाइन)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <style>
   :root {
     --primary: #1a3a8f;
@@ -866,6 +867,15 @@
           <div class="sub" id="sumBalanceSub">चयनित रिजीम के अनुसार</div>
         </div>
       </div>
+      <div class="no-print" style="margin-top:12px; padding:10px; background:#f8fafc; border:1.5px dashed #93c5fd; border-radius:10px;">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--primary); margin-bottom:7px;">📥 सभी प्रपत्र सीधे A4 साइज PDF में डाउनलोड करें:</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="downloadA4PDF('tab-ga55', 'landscape', 'GA-55A_Statement')">📄 GA-55A (A4 Landscape)</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="downloadA4PDF('tab-new', 'portrait', 'Income_Tax_New_Regime')">📄 NEW Regime (A4)</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="downloadA4PDF('tab-old', 'portrait', 'Income_Tax_Old_Regime')">📄 OLD Regime (A4)</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="downloadA4PDF('tab-form124', 'portrait', 'Form_124')">📄 Form 124 (A4)</button>
+        </div>
+      </div>
       </div> <!-- end individualSummaryWrap -->
 
       <!-- DEDICATED ENTITY TAX CALCULATION VIEW (HUF, AOPs/BOI, Firms/LLP, Domestic/Foreign Company) -->
@@ -873,7 +883,10 @@
         <div class="card entity-tax-card" style="display:block; margin-bottom:0;">
           <div class="card-title">
             <span>🧮 <span id="entityTitle">आयकर गणना विवरण</span> — FY <span class="fy-short">2026-27</span> (AY <span class="ay-short">2027-28</span>)</span>
-            <button type="button" class="btn btn-success btn-sm no-print" onclick="printSection('tab-home', 'portrait')">🖨️ गणना प्रिंट / PDF</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" class="no-print">
+              <button type="button" class="btn btn-primary btn-sm" onclick="downloadA4PDF('entityTaxWrap', 'portrait', 'Entity_Tax_Calculation')">📥 A4 PDF डाउनलोड</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="printSection('tab-home', 'portrait')">🖨️ प्रिंट</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table class="proforma-table">
@@ -906,7 +919,8 @@
           <button class="btn btn-warning btn-sm" onclick="document.getElementById('ga55FileInput').click()">📤 IFMS 3.0 GA-55A अपलोड</button>
           <button class="btn btn-primary btn-sm" onclick="copyMarchToAll()">⬇️ प्रथम माह (Mar) पूरे वर्ष में कॉपी करें</button>
           <button class="btn btn-outline btn-sm" onclick="autoCalcDARates()">⚡ DA Auto (58%/60%/63%)</button>
-          <button class="btn btn-success btn-sm" onclick="printSection('tab-ga55', 'landscape')">🖨️ GA-55A प्रिंट / PDF (Landscape)</button>
+          <button class="btn btn-primary btn-sm" onclick="downloadA4PDF('tab-ga55', 'landscape', 'GA-55A_Statement')">📥 A4 PDF डाउनलोड (Landscape)</button>
+          <button class="btn btn-success btn-sm" onclick="printSection('tab-ga55', 'landscape')">🖨️ प्रिंट</button>
         </div>
       </div>
       <div class="ga55-edit-bar">
@@ -1129,7 +1143,10 @@
   <div id="tab-new" class="tab-panel">
     <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <b>📄 आयकर गणना प्रपत्र वर्ष <span class="fy-full">2026-2027</span> (कर निर्धारण वर्ष <span class="ay-full">2027-2028</span>) — (NEW TAX REGIME)</b>
-      <button class="btn btn-success btn-sm" onclick="printSection('tab-new', 'portrait')">🖨️ NEW Regime प्रपत्र प्रिंट / PDF (A4)</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="downloadA4PDF('tab-new', 'portrait', 'Income_Tax_New_Regime')">📥 A4 PDF डाउनलोड</button>
+        <button class="btn btn-success btn-sm" onclick="printSection('tab-new', 'portrait')">🖨️ प्रिंट</button>
+      </div>
     </div>
 
     <div class="print-sheet">
@@ -1292,7 +1309,10 @@
   <div id="tab-old" class="tab-panel">
     <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <b>📄 आयकर गणना प्रपत्र वर्ष <span class="fy-full">2026-2027</span> (कर निर्धारण वर्ष <span class="ay-full">2027-2028</span>) — (OLD TAX REGIME)</b>
-      <button class="btn btn-success btn-sm" onclick="printSection('tab-old', 'portrait')">🖨️ OLD Regime प्रपत्र प्रिंट / PDF (A4)</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="downloadA4PDF('tab-old', 'portrait', 'Income_Tax_Old_Regime')">📥 A4 PDF डाउनलोड</button>
+        <button class="btn btn-success btn-sm" onclick="printSection('tab-old', 'portrait')">🖨️ प्रिंट</button>
+      </div>
     </div>
 
     <div class="print-sheet">
@@ -1473,7 +1493,10 @@
   <div id="tab-form124" class="tab-panel">
     <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <b>📜 FORM NO. 124 [See rule 205] — Section 392(5)(b) + Projected Salary (1–21) + Annexure 1</b>
-      <button class="btn btn-success btn-sm" onclick="printSection('tab-form124', 'portrait')">🖨️ फॉर्मेट 124 प्रिंट / PDF (A4)</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="downloadA4PDF('tab-form124', 'portrait', 'Form_124')">📥 A4 PDF डाउनलोड</button>
+        <button class="btn btn-success btn-sm" onclick="printSection('tab-form124', 'portrait')">🖨️ प्रिंट</button>
+      </div>
     </div>
 
     <!-- PAGE 1: FORM NO. 124 Part A, Part B, Verification -->
@@ -2524,6 +2547,89 @@ function printSection(tabId, orientation = 'portrait') {
   document.getElementById(tabId).classList.add('print-target');
   setTimeout(() => window.print(), 80);
 }
+
+async function downloadA4PDF(containerId, orientation = 'portrait', filePrefix = 'Aaykar_Report') {
+  const srcContainer = document.getElementById(containerId);
+  if (!srcContainer) return;
+
+  // Fallback to native A4 Print/Save-as-PDF if offline and html2pdf is not loaded
+  if (typeof html2pdf === 'undefined') {
+    showToast('ऑफलाइन मोड: प्रिंट डायलॉग में "Save as PDF" (A4) चुनें');
+    const tabId = containerId === 'entityTaxWrap' ? 'tab-home' : containerId;
+    printSection(tabId, orientation);
+    return;
+  }
+
+  showToast('⏳ A4 PDF तैयार हो रहा है, कृपया प्रतीक्षा करें...');
+
+  // Build an offscreen clean A4 wrapper with all .print-sheet (or entity card) cloned
+  const wrapper = document.createElement('div');
+  const isLand = (orientation === 'landscape');
+  wrapper.style.width = isLand ? '1080px' : '760px';
+  wrapper.style.background = '#ffffff';
+  wrapper.style.color = '#000000';
+  wrapper.style.padding = '8px';
+  wrapper.style.fontFamily = "'Segoe UI', 'Noto Sans Devanagari', 'Mangal', Arial, sans-serif";
+
+  const sheets = srcContainer.querySelectorAll('.print-sheet');
+  const targets = sheets.length ? Array.from(sheets) : [srcContainer];
+
+  targets.forEach((sheet, idx) => {
+    const clone = sheet.cloneNode(true);
+    // Remove any no-print buttons inside clone
+    clone.querySelectorAll('.no-print').forEach(el => el.remove());
+    // Replace input fields with crisp static text spans so GA-55A numbers never clip
+    clone.querySelectorAll('input').forEach(inp => {
+      const span = document.createElement('span');
+      const val = inp.value || '0';
+      span.textContent = (inp.type === 'number' && !isNaN(parseFloat(val))) ? fmt(parseFloat(val)) : val;
+      span.style.display = 'inline-block';
+      span.style.width = '100%';
+      span.style.textAlign = (inp.type === 'number') ? 'right' : 'left';
+      span.style.fontSize = isLand ? '9.5px' : '11px';
+      inp.parentNode.replaceChild(span, inp);
+    });
+    // Compact styling for crisp A4 fit
+    clone.style.border = 'none';
+    clone.style.boxShadow = 'none';
+    clone.style.padding = '4px';
+    clone.style.margin = '0';
+    clone.style.overflow = 'visible';
+    if (idx > 0) clone.style.pageBreakBefore = 'always';
+    wrapper.appendChild(clone);
+  });
+
+  // Temporarily attach offscreen for accurate layout rendering
+  const host = document.createElement('div');
+  host.style.position = 'fixed';
+  host.style.left = '-9999px';
+  host.style.top = '0';
+  host.appendChild(wrapper);
+  document.body.appendChild(host);
+
+  const empSlug = (str('empName') || 'Employee').replace(/\s+/g, '_').slice(0, 25);
+  const fileName = `${filePrefix}_FY_${getCurrentFY()}_${empSlug}.pdf`;
+
+  try {
+    await html2pdf().set({
+      margin: isLand ? [6, 6, 6, 6] : [8, 8, 8, 8],
+      filename: fileName,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: orientation },
+      pagebreak: { mode: ['css', 'legacy'] }
+    }).from(wrapper).save();
+    showToast(`✅ ${fileName} (A4) डाउनलोड हो गया!`);
+  } catch (err) {
+    console.error(err);
+    showToast('⚠️ PDF डाउनलोड में त्रुटि — प्रिंट विकल्प खुल रहा है');
+    const tabId = containerId === 'entityTaxWrap' ? 'tab-home' : containerId;
+    printSection(tabId, orientation);
+  } finally {
+    document.body.removeChild(host);
+  }
+}
+
 
 /* =========================================================
    HIGH-PRECISION IFMS 3.0 GA55A PDF PARSER & AUTO-SYNC
