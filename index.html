@@ -635,6 +635,64 @@
     .entity-input-row .btn { flex: 1; justify-content: center; }
   }
 
+
+  /* Visitor & Views Stats Bar */
+  .stats-footer {
+    max-width: 1360px;
+    margin: 16px auto 0;
+    padding: 0 12px;
+    text-align: center;
+  }
+  .stats-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 10px;
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.16);
+  }
+  .stats-bar .stat-sep { color: #64748b; font-weight: 400; }
+  .stats-bar .stat-val { color: #fbbf24; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stats-bar .online-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+    margin-right: 4px;
+    box-shadow: 0 0 6px #22c55e;
+  }
+  .admin-only-stat { display: none; align-items: center; }
+  .admin-only-stat.visible { display: inline-flex; }
+  .dev-credit {
+    margin-top: 8px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .admin-toggle-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    opacity: 0.55;
+    padding: 2px 4px;
+  }
+  .admin-toggle-btn:hover { opacity: 1; }
+
+  @media (max-width: 640px) {
+    .stats-bar { border-radius: 12px; font-size: 0.74rem; padding: 7px 10px; gap: 4px 7px; width: 100%; }
+  }
+
   /* Print Rules */
   @media print {
     body { background: #fff; padding: 0; font-size: 9.5pt; }
@@ -1672,6 +1730,23 @@
     </div>
   </div>
 
+</div>
+
+
+<div class="stats-footer no-print">
+  <div class="stats-bar" id="visitorStatsBar">
+    <span class="admin-only-stat" id="wrapOnlineStat"><span class="online-dot"></span>Online: <span class="stat-val" id="statOnline">1</span></span>
+    <span class="stat-sep admin-only-stat" id="sepOnlineStat">|</span>
+    <span>Today: <span class="stat-val" id="statToday">0</span></span>
+    <span class="stat-sep">|</span>
+    <span>Visitors: <span class="stat-val" id="statVisitors">0</span></span>
+    <span class="stat-sep">|</span>
+    <span>Total Views: <span class="stat-val" id="statTotalViews">0</span></span>
+  </div>
+  <div class="dev-credit">
+    <span>Developed by <b>FD Sir</b></span>
+    <button type="button" class="admin-toggle-btn" id="btnAdminToggle" onclick="toggleAdminMode()" title="Admin Only (Online Status)">🔒</button>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -3187,11 +3262,139 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => t.style.display = 'none', 2600);
 }
 
+
+/* =========================================================
+   ANTI-REFRESH VISITOR / VIEWS COUNTER + ADMIN-ONLY ONLINE
+   - Refreshing the page NEVER increments Total Views / Today / Visitors
+   - Online count is strictly hidden for normal users (Admin Only)
+   ========================================================= */
+const STATS_NS = 'gups-tkd-itax-2026';
+const STATS_LOCAL_KEY = 'itax_stats_cache_v1';
+const ADMIN_PIN = '1234'; // Admin PIN to toggle Online visibility
+
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function applyAdminVisibility() {
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('admin') === '1') {
+    localStorage.setItem('itax_is_admin', '1');
+  }
+  const isAdmin = localStorage.getItem('itax_is_admin') === '1';
+  const wrapOnline = document.getElementById('wrapOnlineStat');
+  const sepOnline = document.getElementById('sepOnlineStat');
+  const btn = document.getElementById('btnAdminToggle');
+  if (wrapOnline) wrapOnline.classList.toggle('visible', isAdmin);
+  if (sepOnline) sepOnline.classList.toggle('visible', isAdmin);
+  if (btn) btn.textContent = isAdmin ? '🔓' : '🔒';
+}
+
+function toggleAdminMode() {
+  const isAdmin = localStorage.getItem('itax_is_admin') === '1';
+  if (isAdmin) {
+    localStorage.removeItem('itax_is_admin');
+    applyAdminVisibility();
+    showToast('Admin मोड बंद — Online अब छिपा हुआ है');
+    return;
+  }
+  const pin = prompt('Admin PIN दर्ज करें (Online संख्या देखने हेतु):');
+  if (pin === ADMIN_PIN) {
+    localStorage.setItem('itax_is_admin', '1');
+    applyAdminVisibility();
+    showToast('Admin मोड चालू — Online संख्या अब दिख रही है');
+  } else if (pin !== null) {
+    showToast('गलत Admin PIN!');
+  }
+}
+
+async function initVisitorStats() {
+  applyAdminVisibility();
+  const todayStr = getTodayKey();
+  const todayKey = 'today-' + todayStr;
+
+  // Load cached stats first for instant offline display
+  let cache = { todayDate: todayStr, today: 1, visitors: 1, totalViews: 1, online: 1 };
+  try {
+    const raw = localStorage.getItem(STATS_LOCAL_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      cache = { ...cache, ...parsed };
+      if (cache.todayDate !== todayStr) {
+        cache.todayDate = todayStr;
+        cache.today = 0;
+      }
+    }
+  } catch (e) {}
+
+  // Anti-refresh guard: sessionStorage persists across page refreshes (F5 / Reload)
+  // so refreshing will NEVER increment Total Views, Today, or Visitors.
+  const alreadyCountedThisSession = sessionStorage.getItem('itax_view_counted') === '1';
+  const isNewUniqueVisitor = localStorage.getItem('itax_unique_visitor_counted') !== '1';
+  const isNewTodayVisit = localStorage.getItem('itax_last_visit_date') !== todayStr;
+
+  if (!alreadyCountedThisSession) {
+    sessionStorage.setItem('itax_view_counted', '1');
+    cache.totalViews = (cache.totalViews || 0) + 1;
+    if (isNewTodayVisit) {
+      localStorage.setItem('itax_last_visit_date', todayStr);
+      cache.today = (cache.today || 0) + 1;
+    }
+    if (isNewUniqueVisitor) {
+      localStorage.setItem('itax_unique_visitor_counted', '1');
+      cache.visitors = (cache.visitors || 0) + 1;
+    }
+    try { localStorage.setItem(STATS_LOCAL_KEY, JSON.stringify(cache)); } catch (e) {}
+  }
+
+  const renderStats = (st) => {
+    const elO = document.getElementById('statOnline');
+    const elT = document.getElementById('statToday');
+    const elV = document.getElementById('statVisitors');
+    const elTV = document.getElementById('statTotalViews');
+    if (elO) elO.textContent = fmt(st.online || 1);
+    if (elT) elT.textContent = fmt(st.today || 1);
+    if (elV) elV.textContent = fmt(st.visitors || 1);
+    if (elTV) elTV.textContent = fmt(st.totalViews || 1);
+  };
+  renderStats(cache);
+
+  // Sync with global CounterAPI when online (only hit /up if NOT a refresh)
+  if (navigator.onLine) {
+    const fetchCount = async (key, shouldUp) => {
+      const url = shouldUp
+        ? `https://api.counterapi.dev/v1/${STATS_NS}/${key}/up`
+        : `https://api.counterapi.dev/v1/${STATS_NS}/${key}`;
+      const r = await fetch(url, { cache: 'no-store' });
+      if (!r.ok) return null;
+      const d = await r.json();
+      return typeof d.count === 'number' ? d.count : null;
+    };
+    try {
+      const [tv, vis, td] = await Promise.all([
+        fetchCount('total-views', !alreadyCountedThisSession),
+        fetchCount('unique-visitors', !alreadyCountedThisSession && isNewUniqueVisitor),
+        fetchCount(todayKey, !alreadyCountedThisSession && isNewTodayVisit)
+      ]);
+      if (tv !== null) cache.totalViews = Math.max(cache.totalViews, tv);
+      if (vis !== null) cache.visitors = Math.max(cache.visitors, vis);
+      if (td !== null) cache.today = Math.max(cache.today, td);
+      cache.online = 1;
+      try { localStorage.setItem(STATS_LOCAL_KEY, JSON.stringify(cache)); } catch (e) {}
+      renderStats(cache);
+    } catch (e) {
+      // Offline or API blocked: local cache already rendered cleanly
+    }
+  }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   buildGA55();
   loadData();
   onTaxpayerTypeChange();
   switchTab('tab-home');
+  initVisitorStats();
 });
 
 // PWA Service Worker & Install Button

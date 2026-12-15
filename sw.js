@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aaykar-ganak-26-30-v6';
+const CACHE_NAME = 'aaykar-ganak-26-30-v7';
 const ASSETS = [
   './',
   './index.html',
